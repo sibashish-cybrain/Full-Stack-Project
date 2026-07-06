@@ -12,6 +12,27 @@ export const registerUser = async (userData) => {
   return response.data;
 };
 
+export const verifyOTP = async (email, otp) => {
+  const response = await axios.post(
+    `${API_URL}/verify-otp`,
+    {
+      email,
+      otp,
+    }
+  );
+
+  return response.data;
+};
+
+export const resendOTP = async (email) => {
+  const response = await axios.post(
+    `${API_URL}/resend-otp`,
+    { email }
+  );
+
+  return response.data;
+};
+
 export const loginUser = async (userData) => {
   const response = await axios.post(
     `${API_URL}/login`,

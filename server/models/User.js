@@ -44,6 +44,12 @@ const userSchema = new mongoose.Schema(
       },
     },
 
+    status: {
+        type: String,
+        enum: ["pending", "verified"],
+        default: "pending",
+    },
+
     role: {
       type: String,
       enum: ["admin", "user"],

@@ -1,54 +1,205 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
-
 const User = require("../models/User");
+const Otp = require("../models/Otp");
 const sendEmail = require("../utils/sendEmail");
 
 // Authentication
 const register = async (req, res, next) => {
   try {
     const { name, email, countryCode, mobile, password } = req.body;
-
-    if (
-      !name ||
-      !email ||
-      !countryCode ||
-      !mobile ||
-      !password
-    ) {
+    if (!name || !email || !countryCode || !mobile || !password) {
       return res.status(400).json({
         success: false,
-        message: "All fields are required"
+        message: "All fields are required",
       });
     }
 
     const existingUser = await User.findOne({ email });
     if (existingUser) {
+      if (existingUser.status === "verified") {
+        return res.status(400).json({
+          success: false,
+          message: "User already exists",
+        });
+      }
       return res.status(400).json({
         success: false,
-        message: "User already exists"
+        message:
+          "OTP already sent. Please verify your email or resend the OTP.",
       });
     }
 
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const otpExpires = new Date(Date.now() + 5 * 60 * 1000);
 
-    const newUser = await User.create({
-      name,
-      email,
-      countryCode,
-      mobile,
-      password: hashedPassword
+    await User.create({
+        name,
+        email,
+        countryCode,
+        mobile,
+        password: hashedPassword,
+        status: "pending",
+    });
+    await Otp.create({
+        email,
+        otp,
+        otpExpires,
     });
 
-    return res.status(201).json({
+    try {
+      await sendEmail({
+        email,
+        subject: "Email Verification OTP",
+        message: `
+          Hi ${name},
+
+          Your OTP for HRMS account verification is:
+
+          ${otp}
+
+          This OTP is valid for 5 minutes.
+
+          If you did not request this, please ignore this email.
+
+          Regards,
+          HRMS Team
+          `,
+      });
+    } catch (emailError) {
+      await User.deleteOne({ email });
+      await Otp.deleteOne({ email });
+
+      return res.status(500).json({
+        success: false,
+        message: "Failed to send OTP. Please try again.",
+      });
+    }
+
+    return res.status(200).json({
       success: true,
-      message: "User created successfully",
-      user: newUser
+      message: "OTP sent successfully. Please verify your email.",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const verifyOTP = async (req, res, next) => {
+  try {
+    const { email, otp } = req.body;
+    if (!email || !otp) {
+      return res.status(400).json({
+        success: false,
+        message: "Email and OTP are required",
+      });
+    }
+
+    const user = await User.findOne({ email });
+    if (!user || user.status !== "pending") {
+      return res.status(404).json({
+        success: false,
+        message: "No pending registration found.",
+      });
+    }
+
+    const otpRecord = await Otp.findOne({ email });
+    if (!otpRecord) {
+      return res.status(404).json({
+        success: false,
+        message: "OTP not found. Please resend OTP.",
+      });
+    }
+
+    if (otpRecord.otp !== otp) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid OTP",
+      });
+    }
+
+    if (new Date() > otpRecord.otpExpires) {
+      await Otp.deleteOne({ email });
+      return res.status(400).json({
+        success: false,
+        message: "OTP has expired. Please resend OTP.",
+      });
+    }
+
+    // User is now verified
+    user.status = "verified";
+    await user.save();
+    await Otp.deleteOne({ email });
+
+    const userResponse = user.toObject();
+    delete userResponse.password;
+
+    return res.status(200).json({
+      success: true,
+      message: "Email verified successfully. Registration completed.",
+      user: userResponse,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const resendOTP = async (req, res, next) => {
+  try {
+    const { email } = req.body;
+    if (!email) {
+      return res.status(400).json({
+        success: false,
+        message: "Email is required",
+      });
+    }
+
+    const user = await User.findOne({ email });
+    if (!user || user.status !== "pending") {
+      return res.status(404).json({
+        success: false,
+        message: "No pending registration found.",
+      });
+    }
+
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const otpExpires = new Date(Date.now() + 5 * 60 * 1000);
+    await Otp.findOneAndUpdate(
+      { email },
+      {
+        otp,
+        otpExpires,
+      },
+      {
+        new: true,
+      }
+    );
+
+    await sendEmail({
+      email,
+      subject: "Email Verification OTP",
+      message: `
+        Hi ${user.name},
+
+        Your new OTP is:
+
+        ${otp}
+
+        This OTP is valid for 5 minutes.
+
+        Regards,
+        HRMS Team
+        `,
     });
 
-  } catch(error){
+    return res.status(200).json({
+      success: true,
+      message: "OTP resent successfully.",
+    });
+  } catch (error) {
     next(error);
   }
 };
@@ -472,6 +623,8 @@ const refreshAccessToken = async (req, res, next) => {
 
 module.exports = {
   register,
+  verifyOTP,
+  resendOTP,
   login,
   profile,
   logoutUser,
