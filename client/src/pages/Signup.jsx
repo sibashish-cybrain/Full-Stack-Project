@@ -21,19 +21,23 @@ function Signup() {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
+  e.preventDefault();
+  try {
+    const response = await registerUser(formData);
+    alert(response.message);
+    navigate("/verify-otp", {
+      state: {
+        email: formData.email,
+      },
+    });
 
-    try {
-      await registerUser(formData);
-      alert("User Registered Successfully");
-      navigate("/login");
-    } catch (error) {
-      alert(
-        error.response?.data?.message ||
-        "Registration Failed"
-      );
-    }
-  };
+  } catch (error) {
+    alert(
+      error.response?.data?.message ||
+      "Registration Failed"
+    );
+  }
+};
 
   return (
     <div className="auth-container">

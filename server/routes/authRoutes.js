@@ -8,6 +8,8 @@ const User = require("../models/User");
 
 const {
   register,
+  verifyOTP,
+  resendOTP,
   login,
   profile,
   logoutUser,
@@ -24,6 +26,8 @@ const router = express.Router();
 
 // Authentication Routes
 router.post("/register", register);
+router.post("/verify-otp", verifyOTP);
+router.post("/resend-otp", resendOTP);
 router.post("/login", login);
 
 // Google OAuth
