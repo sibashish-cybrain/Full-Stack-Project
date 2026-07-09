@@ -96,3 +96,22 @@
     text-align: center;
   }
 }
+
+.profile-image {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profile-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #5b3cc4, #7c5cff);
+  color: #fff;
+  font-size: 34px;
+  font-weight: 700;
+  border: 3px solid #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
