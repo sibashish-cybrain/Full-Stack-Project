@@ -115,30 +115,30 @@ function Profile() {
               <div className="welcome-card">
                 <div className="card-body">
                   <div className="profile-image-section">
+  {user?.profileImage ? (
+    <img
+      src={user.profileImage}
+      alt="Profile"
+      className="profile-image"
+    />
+  ) : (
+    <div className="profile-image profile-placeholder">
+      {user?.name?.charAt(0).toUpperCase()}
+    </div>
+  )}
 
-                    <img
-                      src={
-                        user?.profileImage
-                          ? user.profileImage
-                          : "/default-avatar.png"
-                      }
-                      alt="Profile"
-                      className="profile-image"
-                    />
+  <input
+    type="file"
+    id="profileUpload"
+    accept="image/*"
+    onChange={handleImageUpload}
+    hidden
+  />
 
-                    <input
-                      type="file"
-                      id="profileUpload"
-                      accept="image/*"
-                      onChange={handleImageUpload}
-                      hidden
-                    />
-
-                    <label htmlFor="profileUpload" className="upload-btn">
-                      Change Photo
-                    </label>
-
-                  </div>
+  <label htmlFor="profileUpload" className="upload-btn">
+    Change Photo
+  </label>
+</div>
                   <div className="card-identity">
                     <h2>{user.name}'s Profile</h2>
                     <div className="status-row">

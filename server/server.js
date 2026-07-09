@@ -17,6 +17,7 @@ const connectDB = require("./config/db");
 const errorHandler = require("./middleware/errorMiddleware");
 const authRoutes = require("./routes/authRoutes");
 const adminRoutes = require("./routes/adminRoutes");
+const attendanceRoutes = require("./routes/attendanceRoutes");
 const passport = require("./config/passport");
 
 // Validate Required Environment Variables
@@ -87,6 +88,7 @@ app.use(passport.session());
 // Application Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/attendance", attendanceRoutes);
 app.get("/", (req, res) => {
     res.send("HRMS Backend Running...");
 });
