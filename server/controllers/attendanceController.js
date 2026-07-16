@@ -1,8 +1,11 @@
 const Attendance = require("../models/Attendance");
+const { getIO } = require("../config/socket");
+const User = require("../models/User");
 
 const checkIn = async (req, res) => {
   try {
     const userId = req.user.id;
+    const user = await User.findById(userId);
 
     // Format: YYYY-MM-DD
     const today = new Date().toISOString().split("T")[0];
@@ -32,6 +35,13 @@ const checkIn = async (req, res) => {
 
       await existingAttendance.save();
 
+      const io = getIO();
+
+      io.emit("employeeCheckedIn", {
+        name: user.name,
+        checkIn: existingAttendance.checkIn,
+      });
+
       return res.status(200).json({
         success: true,
         message: "Check-in successful.",
@@ -44,6 +54,13 @@ const checkIn = async (req, res) => {
       date: today,
       checkIn: new Date(),
       status: "Present",
+    });
+
+    const io = getIO();
+
+    io.emit("employeeCheckedIn", {
+      name: user.name,
+      checkIn: attendance.checkIn,
     });
 
     res.status(201).json({

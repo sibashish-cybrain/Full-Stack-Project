@@ -4,10 +4,6 @@ export const holidays = [
     name: "Republic Day",
   },
   {
-    date: "2026-07-16",
-    name: "Rath Yatra",
-  },
-  {
     date: "2026-08-15",
     name: "Independence Day",
   },
