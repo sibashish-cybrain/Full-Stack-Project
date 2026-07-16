@@ -13,10 +13,29 @@ const checkIn = async (req, res) => {
       date: today,
     });
 
+    // Attendance already exists
     if (existingAttendance) {
-      return res.status(400).json({
-        success: false,
-        message: "You have already checked in today.",
+
+      // User has already checked in
+      if (existingAttendance.checkIn) {
+        return res.status(400).json({
+          success: false,
+          message: "You have already checked in today.",
+        });
+      }
+
+      // Convert auto-created Absent record into Present
+      existingAttendance.checkIn = new Date();
+      existingAttendance.checkOut = null;
+      existingAttendance.workingHours = 0;
+      existingAttendance.status = "Present";
+
+      await existingAttendance.save();
+
+      return res.status(200).json({
+        success: true,
+        message: "Check-in successful.",
+        attendance: existingAttendance,
       });
     }
 
@@ -140,9 +159,51 @@ const getAttendanceHistory = async (req, res) => {
   }
 };
 
+// Automatically mark users absent
+const markAbsentUsers = async () => {
+  try {
+    const User = require("../models/User");
+    const today = new Date().toISOString().split("T")[0];
+    const currentDay = new Date().getDay();
+
+    // 0 = Sunday, 6 = Saturday
+    if (currentDay === 0 || currentDay === 6) {
+      console.log("Today is a weekend. Skipping absent marking.");
+      return;
+    }
+
+    // Get all users
+    const users = await User.find({
+      role: "user",
+      status: "verified",
+    });
+
+    for (const user of users) {
+      // Check if attendance already exists
+      const attendanceExists = await Attendance.findOne({
+        user: user._id,
+        date: today,
+      });
+
+      if (!attendanceExists) {
+        await Attendance.create({
+          user: user._id,
+          date: today,
+          status: "Absent",
+        });
+      }
+    }
+
+    console.log("Absent users marked successfully.");
+  } catch (error) {
+    console.error("Error marking absent users:", error);
+  }
+};
+
 module.exports = {
   checkIn,
   checkOut,
   getTodayAttendance,
   getAttendanceHistory,
+  markAbsentUsers,
 };
