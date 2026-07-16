@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { io } from "socket.io-client";
+import { toast } from "react-toastify";
 import { getAllUsers, deleteUser } from "../Services/authServices";
 import Sidebar from "../components/Sidebar";
 import Topbar from "../components/Topbar";
@@ -7,6 +9,7 @@ import "./AdminDashboard.css";
 
 function AdminDashboard() {
   const [users, setUsers] = useState([]);
+  const [search, setSearch] = useState("");
   const fetchUsers = async () => {
     try {
       const data = await getAllUsers();
@@ -18,6 +21,22 @@ function AdminDashboard() {
 
   useEffect(() => {
     fetchUsers();
+  }, []);
+
+  useEffect(() => {
+    const socket = io("http://localhost:5000");
+
+    socket.on("employeeCheckedIn", (data) => {
+      toast.success(
+        `${data.name} checked in at ${new Date(
+          data.checkIn
+        ).toLocaleTimeString()}`
+      );
+    });
+
+    return () => {
+      socket.disconnect();
+    };
   }, []);
 
   const handleDelete = async (id, name) => {
@@ -34,6 +53,11 @@ function AdminDashboard() {
     }
   };
 
+  const filteredUsers = users.filter((user) =>
+    user.name.toLowerCase().includes(search.toLowerCase()) ||
+    user.email.toLowerCase().includes(search.toLowerCase())
+  );
+
   return (
     <div className="layout">
       <Sidebar />
@@ -46,17 +70,27 @@ function AdminDashboard() {
               <h1>Users</h1>
               <p>Manage all registered users</p>
             </div>
+
+            <input
+              type="text"
+              placeholder="Search by name or email..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="search-input"
+            />
+
             <div className="users-count">
-              {users.length} {users.length === 1 ? "user" : "users"}
+              {filteredUsers.length}{" "}
+              {filteredUsers.length === 1 ? "user" : "users"}
             </div>
           </div>
 
           <div className="users-card">
-            {users.length === 0 ? (
+            {filteredUsers.length === 0 ? (
               <div className="users-empty">No users found.</div>
             ) : (
               <div className="users-list">
-                {users.map((user) => (
+                {filteredUsers.map((user) => (
                   <div key={user._id} className="user-row">
                     <div className="user-identity">
                       <div className="user-avatar">
