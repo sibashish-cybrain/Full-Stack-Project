@@ -1,88 +1,57 @@
-import axios from "axios";
+import api from "./axiosInstance";
 
-const API_URL = "http://localhost:5000/api/auth";
-const ADMIN_API_URL = "http://localhost:5000/api/admin";
-
-//Authentication
+// Authentication
 export const registerUser = async (userData) => {
-  const response = await axios.post(
-    `${API_URL}/register`,
-    userData
-  );
+  const response = await api.post("/auth/register", userData);
   return response.data;
 };
 
 export const verifyOTP = async (email, otp) => {
-  const response = await axios.post(
-    `${API_URL}/verify-otp`,
-    {
-      email,
-      otp,
-    }
-  );
+  const response = await api.post("/auth/verify-otp", {
+    email,
+    otp,
+  });
 
   return response.data;
 };
 
 export const resendOTP = async (email) => {
-  const response = await axios.post(
-    `${API_URL}/resend-otp`,
-    { email }
-  );
+  const response = await api.post("/auth/resend-otp", {
+    email,
+  });
 
   return response.data;
 };
 
 export const loginUser = async (userData) => {
-  const response = await axios.post(
-    `${API_URL}/login`,
-    userData,
-    {
-      withCredentials: true,
-    }
-  );
+  const response = await api.post("/auth/login", userData);
   return response.data;
 };
 
 export const logoutUser = async () => {
-  const response = await axios.post(
-    `${API_URL}/logout`,
-    {},
-    {
-      withCredentials: true,
-    }
-  );
+  const response = await api.post("/auth/logout");
   return response.data;
 };
 
-//User Profile
+// User Profile
 export const getProfile = async () => {
-  const response = await axios.get(
-    `${API_URL}/profile`,
-    {
-      withCredentials: true,
-    }
-  );
+  const response = await api.get("/auth/profile");
   return response.data;
 };
 
 export const updateProfile = async (userData) => {
-  const response = await axios.put(
-    `${API_URL}/update-profile`,
-    userData,
-    {
-      withCredentials: true,
-    }
+  const response = await api.put(
+    "/auth/update-profile",
+    userData
   );
   return response.data;
 };
 
 export const uploadProfileImage = async (formData) => {
-  const response = await axios.put(
-    "http://localhost:5000/api/auth/upload-profile-image",
+  const response = await api.put(
+    "/auth/upload-profile-image",
     formData,
     {
-      withCredentials: true,
       headers: {
         "Content-Type": "multipart/form-data",
       },
@@ -93,41 +62,30 @@ export const uploadProfileImage = async (formData) => {
 };
 
 export const changePassword = async (passwordData) => {
-  const response = await axios.put(
-    `${API_URL}/change-password`,
-    passwordData,
-    {
-      withCredentials: true,
-    }
+  const response = await api.put(
+    "/auth/change-password",
+    passwordData
   );
   return response.data;
 };
 
-//Admin
+// Admin
 export const getAllUsers = async () => {
-  const response = await axios.get(
-    `${ADMIN_API_URL}/users`,
-    {
-      withCredentials: true,
-    }
-  );
+  const response = await api.get("/admin/users");
   return response.data;
 };
 
 export const deleteUser = async (id) => {
-  const response = await axios.delete(
-    `${ADMIN_API_URL}/users/${id}`,
-    {
-      withCredentials: true,
-    }
+  const response = await api.delete(
+    `/admin/users/${id}`
   );
   return response.data;
 };
 
-//Password Reset
+// Password Reset
 export const forgotPassword = async (email) => {
-  const response = await axios.post(
-    `${API_URL}/forgot-password`,
+  const response = await api.post(
+    "/auth/forgot-password",
     { email }
   );
   return response.data;
@@ -137,8 +95,8 @@ export const resetPassword = async (
   token,
   password
 ) => {
-  const response = await axios.put(
-    `${API_URL}/reset-password/${token}`,
+  const response = await api.put(
+    `/auth/reset-password/${token}`,
     { password }
   );
   return response.data;

@@ -1,0 +1,22 @@
+export const holidays = [
+  {
+    date: "2026-01-26",
+    name: "Republic Day",
+  },
+  {
+    date: "2026-07-16",
+    name: "Rath Yatra",
+  },
+  {
+    date: "2026-08-15",
+    name: "Independence Day",
+  },
+  {
+    date: "2026-10-02",
+    name: "Gandhi Jayanti",
+  },
+  {
+    date: "2026-12-25",
+    name: "Christmas",
+  },
+];

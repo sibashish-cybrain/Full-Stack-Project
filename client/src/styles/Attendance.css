@@ -225,6 +225,10 @@
     box-sizing: border-box;
 }
 
+.legend.holiday {
+    background: #facc15;
+}
+
 /* ===========================
    Overview Card
 =========================== */
@@ -313,4 +317,12 @@
     font-size: 24px;
     font-weight: 700;
     color: #111827;
+}
+
+/* Holiday */
+
+.calendar-day.holiday {
+    background: #fff7cc;
+    color: #9a6700;
+    font-weight: 600;
 }

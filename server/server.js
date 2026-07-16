@@ -19,6 +19,7 @@ const authRoutes = require("./routes/authRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const attendanceRoutes = require("./routes/attendanceRoutes");
 const passport = require("./config/passport");
+require("./cron/attendanceCron");
 
 // Validate Required Environment Variables
 if (!process.env.MONGODB_URI) {
@@ -35,7 +36,7 @@ const app = express();
 // Configure Rate Limiter
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 200,
+  max: 500,
   message: {
     success: false,
     message: "Too many requests. Please try again after 15 minutes."
